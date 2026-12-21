@@ -5,3 +5,4 @@
 k1_lsp.log.*
 __pycache__/
 .DS_Store
+/.red/

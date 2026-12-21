@@ -10,6 +10,7 @@ import tempfile
 import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
+PACK = ROOT / "dist/k1"
 SAMPLE = ROOT / "example/main.k1"
 CAPTURE = re.compile(
     r"capture: \d+ - ([\w.-]+), start: \((\d+), (\d+)\), end: \((\d+), (\d+)\)"
@@ -17,10 +18,12 @@ CAPTURE = re.compile(
 
 
 def check_highlights():
-    manifest = tomllib.loads((ROOT / "red-plugin.toml").read_text(encoding="utf-8"))
+    if not (PACK / "red-plugin.toml").is_file():
+        raise SystemExit("Run ./build-grammar.sh first.")
+    manifest = tomllib.loads((PACK / "red-plugin.toml").read_text(encoding="utf-8"))
     grammar = manifest["languages"]["k1"]["grammar"]
     expected = tomllib.loads((ROOT / "tests/highlights.toml").read_text(encoding="utf-8"))
-    library = ROOT / grammar["path"]
+    library = PACK / grammar["path"]
     if not library.is_file():
         raise SystemExit("Run ./build-grammar.sh first.")
 
@@ -32,7 +35,7 @@ def check_highlights():
     for query in grammar["highlights"]:
         output = subprocess.check_output(
             [os.environ.get("TREE_SITTER", "tree-sitter"), "query", "--captures",
-             "--lib-path", library, "--lang-name", "k1", ROOT / query, SAMPLE],
+             "--lib-path", library, "--lang-name", "k1", PACK / query, SAMPLE],
             encoding="utf-8",
         )
         for name, row, col, end_row, end_col in CAPTURE.findall(output):
@@ -71,7 +74,7 @@ def check_red(binary):
         def red(*args):
             return subprocess.check_output([binary, *args], cwd=home, env=env, text=True)
 
-        red("plugin", "install", "--path", ROOT)
+        red("plugin", "install", "--path", PACK)
         red("language", "trust", "k1")
         red("--check-config")
         result = json.loads(red("language", "detect", "--json", SAMPLE))

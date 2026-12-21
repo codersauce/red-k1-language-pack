@@ -15,8 +15,9 @@ esac
 
 # Keep generated C out of the checkout and replace the live library only
 # after the sample parses and both Red queries compile against this build.
-mkdir -p "$root/grammars"
-work=$(mktemp -d "$root/grammars/.build.XXXXXXXX")
+pack="$root/dist/k1"
+mkdir -p "$pack/grammars" "$pack/queries"
+work=$(mktemp -d "$pack/.build.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
 trap 'exit 1' HUP INT TERM
 cp "$root/grammar.js" "$root/tree-sitter.json" "$work/"
@@ -30,5 +31,13 @@ cp "$root/grammar.js" "$root/tree-sitter.json" "$work/"
             "$root/queries/$query.scm" "$root/example/main.k1"
     done
 )
-mv -f "$work/k1.so" "$root/grammars/k1.so"
-printf 'Built %s/grammars/k1.so\n' "$root"
+# Red resolves a GitHub release URL even for --path installs. Give local
+# builds their own manifest so testing never downloads a published binary.
+grep -q '^# Native artifacts ' "$root/red-plugin.toml"
+sed '/^# Native artifacts /,$d' "$root/red-plugin.toml" > "$work/red-plugin.toml"
+printf '%s\n' 'path = "grammars/k1.so"' >> "$work/red-plugin.toml"
+cp "$root/queries/highlights.scm" "$root/queries/indents.scm" "$pack/queries/"
+cp "$root/LICENSE" "$root/THIRD_PARTY_NOTICES.md" "$pack/"
+mv -f "$work/k1.so" "$pack/grammars/k1.so"
+mv -f "$work/red-plugin.toml" "$pack/red-plugin.toml"
+printf 'Built local package at %s\n' "$pack"

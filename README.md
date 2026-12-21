@@ -5,36 +5,46 @@ indentation for `.k1` files in [Red](https://github.com/codersauce/red).
 It includes its own [Tree-sitter grammar](grammar.js). Highlighting works
 without the K1 compiler or language server.
 
-## Install
+## Install from GitHub
 
-Use a persistent directory for the pack. Red loads a local package from
-that directory each time it starts.
-
-- **Prebuilt archive** — Extract the archive for your operating system and
-  CPU. Open the directory containing `red-plugin.toml`.
-- **Source checkout** — From the repository root, run `./build-grammar.sh`.
-  You need a C compiler and the Tree-sitter CLI. The build uses the CLI's
-  native JavaScript runtime and needs no network access. Tested with
-  Tree-sitter 0.27.2 on Apple Silicon.
-
-Install from the pack directory with a Red build that supports host API
-`^0.12.0` (tested with Red 0.16.3).
+Use Red with host API `^0.12.0` (tested with Red 0.16.3). Once the
+[first release](https://github.com/codersauce/red-k1-language-pack/releases)
+is published, install the pack with this command.
 
 ```sh
-red plugin install --path .
+red plugin install codersauce/red-k1-language-pack
 ```
 
-The grammar is native code. If you trust this build, approve it and try
-the example.
+Red downloads the grammar for your platform and verifies the SHA-256 digest
+in `red-plugin.toml`. Releases cover Apple Silicon and Intel Macs, Linux x86-64
+with glibc, and Windows x86-64. To pin a release, append its tag to the
+repository name, for example `codersauce/red-k1-language-pack@v0.1.0`.
+
+The grammar runs native code. If you trust the downloaded build, approve
+those bytes and open a K1 file.
 
 ```sh
 red language trust k1
-red example/main.k1
+red main.k1
 ```
 
-Use `:syntax` in Red to check the active highlighter. Rebuilding or replacing
-`grammars/k1.so` can change its digest. Review the new build before approving
-it again. Red's GitHub source installer does not run the build script.
+Use `:syntax` to check the highlighter. Review a new grammar before approving
+it again after an update.
+
+## Build and install locally
+
+From the repository root, run these commands with a C compiler and
+Tree-sitter CLI 0.27.2. The build uses the CLI's native JavaScript runtime
+and needs no network access.
+
+```sh
+./build-grammar.sh
+red plugin install --path ./dist/k1
+```
+
+Keep `dist/k1` in place. It has its own local manifest so Red uses the library
+you built. If you trust it, run `red language trust k1` and try
+`red example/main.k1`.
 
 ## Language server
 
@@ -58,11 +68,25 @@ library.
 ```sh
 ./build-grammar.sh
 python3 tests/check.py
+python3 -m unittest discover -s tests
 ```
 
 Run `python3 tests/check.py --red red` to also install and approve the grammar
 in a temporary profile, check file detection and run the indentation cases.
 Use `k1 test example/main.k1` to run the example's K1 test.
+
+## Release
+
+For the first release, push the workflow and the updated manifest to `main`.
+For subsequent releases, bump `plugin.version` in `red-plugin.toml` and push
+the change to `main`. Leave the generated section at the end of that file.
+The workflow also supports manual runs from `main` for an unpublished version.
+
+Each runner builds and tests its own library. After all four pass, the
+workflow tags a commit containing the new URLs and digests, publishes the
+libraries and `SHA256SUMS`, then downloads and verifies them before advancing
+`main`. Pull the release commit with `git pull --ff-only` before starting
+the next change. If the tag already exists, the workflow will not replace it.
 
 ## Remove
 
