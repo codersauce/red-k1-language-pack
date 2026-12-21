@@ -1,0 +1,17 @@
+{
+  "grammars": [
+    {
+      "name": "k1",
+      "camelcase": "K1",
+      "scope": "source.k1",
+      "path": ".",
+      "file-types": ["k1"],
+      "highlights": "queries/highlights.scm"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "Tree-sitter grammar for K1"
+  }
+}

@@ -1,0 +1,2 @@
+# Capture tests use UTF-8 byte offsets and exact multiline strings.
+* text=auto eol=lf

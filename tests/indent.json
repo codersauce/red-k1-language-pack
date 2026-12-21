@@ -1,0 +1,66 @@
+[
+  {
+    "name": "function body",
+    "language": "k1",
+    "source": "fn main() {\n\n}\n",
+    "line": 1,
+    "expected": 2,
+    "width": 2
+  },
+  {
+    "name": "closing function brace",
+    "language": "k1",
+    "source": "fn main() {\n  print(\"hello\")\n}\n",
+    "line": 2,
+    "expected": 0,
+    "width": 2
+  },
+  {
+    "name": "nested pattern match",
+    "language": "k1",
+    "source": "fn name(x: ?string): string {\n  if x is {\n\n  }\n}",
+    "line": 2,
+    "expected": 4,
+    "width": 2
+  },
+  {
+    "name": "closing record",
+    "language": "k1",
+    "source": "fn main() {\n  let guest = visitor.{\n    name = \"Red\",\n  }\n}",
+    "line": 3,
+    "expected": 2,
+    "width": 2
+  },
+  {
+    "name": "multiline call",
+    "language": "k1",
+    "source": "fn main() {\n  print(\n\n  )\n}",
+    "line": 2,
+    "expected": 4,
+    "width": 2
+  },
+  {
+    "name": "list items",
+    "language": "k1",
+    "source": "let values = [\n\n]",
+    "line": 1,
+    "expected": 2,
+    "width": 2
+  },
+  {
+    "name": "braces in comments",
+    "language": "k1",
+    "source": "fn main() {\n  // close }\n\n}",
+    "line": 2,
+    "expected": 2,
+    "width": 2
+  },
+  {
+    "name": "interpolated backtick string",
+    "language": "k1",
+    "source": "fn f(n: int) {\n  let label = `{ ${n} {`\n\n}",
+    "line": 2,
+    "expected": 2,
+    "width": 2
+  }
+]

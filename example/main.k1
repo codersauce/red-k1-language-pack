@@ -1,0 +1,30 @@
+// Greet a visitor by name and show their visit count.
+type visitor = { name: string, visits: u32 }
+
+ns for visitor {
+  fn welcome(self): string {
+    let name = self.name
+    "Hello, $name! Visit ${self.visits}.\n"
+  }
+}
+
+fn greet(guest: ?visitor) {
+  if guest is :some person {
+    print(person.welcome())
+  }
+}
+
+fn main() {
+  let first-visit = #static 1u32
+  greet(:some .{ name = "Red", visits = first-visit })
+}
+
+fn(test) welcomes-a-visitor() {
+  let count = (i64/from-string("4").! / 2).low[u32]
+  let name = "Red"
+  let guest = visitor.{ name, visits = count }
+  assert-equals("${guest.visits:02}", "02")
+  assert(guest.welcome().position('!') is :some 10)
+  assert-equals(guest.welcome(), `Hello, Red! Visit 2.
+`)
+}

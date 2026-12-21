@@ -1,0 +1,7 @@
+/grammars/
+/dist/
+/src/
+/.k1-out/
+k1_lsp.log.*
+__pycache__/
+.DS_Store
