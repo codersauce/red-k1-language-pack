@@ -42,6 +42,11 @@ jobs:
           TARGET: ${{ matrix.target }}
         shell: bash
         run: python scripts/release.py install-cli "$TARGET"
+      - name: Verify K1 server distribution or report manual setup
+        env:
+          TARGET: ${{ matrix.target }}
+        shell: bash
+        run: python tests/check_bundle.py "$TARGET"
       - name: Build and check the native parser
         shell: bash
         env:

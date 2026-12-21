@@ -62,6 +62,7 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(spec["method"], "archive")
         self.assertEqual(spec["upstream"], {"github": "kolemannix/k1"})
         self.assertEqual(spec["version_scheme"], "numeric")
+        self.assertTrue(spec["instructions"].strip())
         self.assertRegex(spec["version"], r"^v\d{4}\.\d{2}\.\d{2}$")
         bundles = {"aarch64-apple-darwin": "k1-macos", "x86_64-unknown-linux-gnu": "k1-linux-x86"}
         self.assertEqual(set(spec["targets"]), set(bundles))

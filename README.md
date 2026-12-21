@@ -82,7 +82,9 @@ Use `k1 test example/main.k1` to run the example's K1 test.
 For a server update, check the release, both hashes, the executable paths
 and the modules in each bundle. Test initialization on the target hosts and
 update `red-tools.toml`. It ships at the same Git revision as the pack.
-The pack and the toolchain have independent version numbers.
+The pack and the toolchain have independent version numbers. The build jobs
+run `python3 tests/check_bundle.py <target>` to check the published archive
+and server bytes without executing the server.
 
 For the first release, push the workflow and the updated manifest to `main`.
 For subsequent releases, bump `plugin.version` in `red-plugin.toml` and push
