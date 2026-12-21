@@ -1,0 +1,24 @@
+schema_version = 1
+
+[languages.k1.lsp]
+method = "archive"
+version = "v2026.12.02"
+version_scheme = "numeric"
+upstream = { github = "kolemannix/k1" }
+instructions = "Use the K1 distribution that matches your compiler. Keep k1lsp and modules/core together. For other systems see https://github.com/kolemannix/k1."
+
+[languages.k1.lsp.targets.aarch64-apple-darwin]
+url = "https://github.com/kolemannix/k1/releases/download/v2026.12.02/k1-macos.tar.gz"
+sha256 = "f4c7931095a536d10dafe41e68b290dfe096a1fedc9b22810174041adf830289"
+executable = "k1-macos/k1lsp"
+executable_sha256 = "9ca1db6a89305bfd71b6e8ed91958b9c660f5e832c6042a7f589b2ff2642e8ec"
+k1_home = "k1-macos"
+required_paths = ["k1-macos/modules/core", "k1-macos/modules/std"]
+
+[languages.k1.lsp.targets.x86_64-unknown-linux-gnu]
+url = "https://github.com/kolemannix/k1/releases/download/v2026.12.02/k1-linux-x86.tar.gz"
+sha256 = "072f1f2660312f3f676b8f6d9c2bb3e5b8409eed4a84bdff5ce7e0642c491752"
+executable = "k1-linux-x86/k1lsp"
+executable_sha256 = "e7f62ad516f1e1319f387998858b83906835257cc30821684bb152bef6008a69"
+k1_home = "k1-linux-x86"
+required_paths = ["k1-linux-x86/modules/core", "k1-linux-x86/modules/std"]

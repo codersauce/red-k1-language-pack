@@ -53,6 +53,31 @@ class ReleaseTests(unittest.TestCase):
             release.prepare_release(self.manifest, self.directory)
         self.assertEqual(self.manifest.read_bytes(), before)
 
+    def test_server_downloads_match_the_k1_release_layout(self):
+        tools = tomllib.loads((ROOT / "red-tools.toml").read_text(encoding="utf-8"))
+        self.assertEqual(tools["schema_version"], 1)
+        self.assertEqual(set(tools["languages"]), {"k1"})
+        self.assertEqual(set(tools["languages"]["k1"]), {"lsp"})
+        spec = tools["languages"]["k1"]["lsp"]
+        self.assertEqual(spec["method"], "archive")
+        self.assertEqual(spec["upstream"], {"github": "kolemannix/k1"})
+        self.assertEqual(spec["version_scheme"], "numeric")
+        self.assertRegex(spec["version"], r"^v\d{4}\.\d{2}\.\d{2}$")
+        bundles = {"aarch64-apple-darwin": "k1-macos", "x86_64-unknown-linux-gnu": "k1-linux-x86"}
+        self.assertEqual(set(spec["targets"]), set(bundles))
+        server = tomllib.loads(self.manifest.read_text())["languages"]["k1"]["lsp"]["command"]
+        for target, home in bundles.items():
+            asset = spec["targets"][target]
+            self.assertEqual(asset["k1_home"], home)
+            self.assertEqual(asset["executable"], f"{home}/{server}")
+            self.assertEqual(asset["required_paths"], [f"{home}/modules/core", f"{home}/modules/std"])
+            self.assertEqual(
+                asset["url"],
+                f"https://github.com/kolemannix/k1/releases/download/{spec['version']}/{home}.tar.gz",
+            )
+            for key in ("sha256", "executable_sha256"):
+                self.assertRegex(asset[key], r"^[a-f0-9]{64}$")
+
     def test_unverified_cli_is_never_unpacked(self):
         with (
             patch("platform.machine", return_value="arm64"),

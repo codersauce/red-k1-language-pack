@@ -20,6 +20,8 @@ CAPTURE = re.compile(
 def check_highlights():
     if not (PACK / "red-plugin.toml").is_file():
         raise SystemExit("Run ./build-grammar.sh first.")
+    if (PACK / "red-tools.toml").read_bytes() != (ROOT / "red-tools.toml").read_bytes():
+        raise SystemExit("Local package has stale K1 tool metadata. Run ./build-grammar.sh.")
     manifest = tomllib.loads((PACK / "red-plugin.toml").read_text(encoding="utf-8"))
     grammar = manifest["languages"]["k1"]["grammar"]
     expected = tomllib.loads((ROOT / "tests/highlights.toml").read_text(encoding="utf-8"))
